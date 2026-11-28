@@ -2,24 +2,49 @@ import { useEffect, useMemo, useState } from 'react'
 import AssignmentQueue from './components/AssignmentQueue'
 import JanitorsAndOrders from './components/JanitorsAndOrders'
 import NewReservation from './components/NewReservation'
-import { calculateJanitorHours, defaultJanitors } from './reservations'
+import { calculateJanitorHours, createSampleReservations, defaultJanitors, needsJanitor } from './reservations'
 import type { Janitor, Reservation, ReservationError } from './types'
 
 const storageKey = 'cleaning-reservations'
 const janitorsStorageKey = 'cleaning-janitors'
 
+function loadReservations(): Reservation[] {
+  try {
+    const saved = localStorage.getItem(storageKey)
+    const data = saved ? JSON.parse(saved) : []
+    return Array.isArray(data) ? data : []
+  } catch {
+    return []
+  }
+}
+
+function initialReservations() {
+  const reservations = loadReservations()
+  const now = Date.now()
+  if (reservations.some((reservation) => needsJanitor(reservation, now))) {
+    return { reservations, addedSamples: false }
+  }
+
+  return {
+    reservations: [...reservations, ...createSampleReservations(reservations, now)],
+    addedSamples: true,
+  }
+}
+
 function App() {
-  // load reservations from storage
-  const [reservations, setReservations] = useState<Reservation[]>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      const data = saved ? JSON.parse(saved) : []
-      return Array.isArray(data) ? data : []
-    } catch {
-      return []
-    }
-  })
+  const [initial] = useState(initialReservations)
+  const [reservations, setReservations] = useState(initial.reservations)
   const [error, setError] = useState<ReservationError | null>(null)
+
+  useEffect(() => {
+    if (!initial.addedSamples) return
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(initial.reservations))
+    } catch (cause) {
+      console.error('Esimerkkivarauksia ei voitu tallentaa tähän selaimeen.', cause)
+    }
+  }, [initial])
 
   const [janitorRoster] = useState<Janitor[]>(() => {
     try {

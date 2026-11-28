@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { findJanitor, locations, overlaps, startsAt } from '../reservations'
+import { findJanitor, locations, needsJanitor, overlaps, startsAt } from '../reservations'
 import type { Reservation, ReservationFormProps } from '../types'
 import ReservationTime from './ReservationTime'
 
@@ -13,7 +13,7 @@ export default function AssignmentQueue({ reservations, janitors, error, saveRes
   }, [])
 
   const unassigned = reservations
-    .filter((order) => !order.janitor && startsAt(order) >= now)
+    .filter((order) => needsJanitor(order, now))
     .sort((a, b) => startsAt(a) - startsAt(b))
 
   function assignJanitor(event: FormEvent<HTMLFormElement>, order: Reservation) {
@@ -46,7 +46,9 @@ export default function AssignmentQueue({ reservations, janitors, error, saveRes
         <ul className="reservations">
           {unassigned.map((order) => (
             <li key={order.id}>
-              <h3 id={`order-${order.id}`}>{locations.get(order.location) ?? order.location}</h3>
+              <h3 id={`order-${order.id}`}>
+                {locations.get(order.location) ?? order.location}{order.isSample && ' (esimerkkivaraus)'}
+              </h3>
               <ReservationTime reservation={order} />
               <form className="assignment" aria-labelledby={`order-${order.id}`} noValidate onSubmit={(event) => assignJanitor(event, order)}>
                 <label>

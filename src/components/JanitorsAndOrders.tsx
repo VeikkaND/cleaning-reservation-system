@@ -27,7 +27,7 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
           <ul className="reservations location-orders">
             {orderedReservations.map((order) => (
               <li key={order.id}>
-                <h3>{locations.get(order.location) ?? order.location}</h3>
+                <h3>{locations.get(order.location) ?? order.location}{order.isSample && ' (esimerkkivaraus)'}</h3>
                 <ReservationTime reservation={order} />
                 <p>{findJanitor(janitors, order.janitor)?.name ?? order.janitor ?? 'Siivoojaa ei ole valittu'}</p>
                 <button
