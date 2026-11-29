@@ -178,6 +178,21 @@ button:hover {
   gap: 0.5rem;
 }
 
+.janitor-name {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.janitor-name:hover {
+  color: #154c3b;
+  background: transparent;
+}
+
 .janitor-hours {
   white-space: nowrap;
 }
@@ -329,7 +344,7 @@ button:hover {
   background: #84231d;
 }
 
-.cancellation-dialog {
+.reservation-dialog {
   width: min(100% - 2rem, 25rem);
   padding: 1.5rem;
   border: 1px solid var(--border);
@@ -338,8 +353,35 @@ button:hover {
   background: white;
 }
 
-.cancellation-dialog::backdrop {
+.reservation-dialog::backdrop {
   background: #182b2573;
+}
+
+.janitor-orders-dialog {
+  width: min(100% - 2rem, 36rem);
+  max-height: calc(100% - 2rem);
+}
+
+.janitor-orders-heading,
+.janitor-orders-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.janitor-orders-heading {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.janitor-orders-heading h2 {
+  margin: 0;
+}
+
+.janitor-orders-dialog .janitor-options {
+  position: static;
+  margin-top: 0.25rem;
 }
 
 .cancellation-actions {
@@ -350,13 +392,13 @@ button:hover {
   margin-top: 1.25rem;
 }
 
-.keep-reservation {
+.secondary-button {
   color: var(--accent);
   background: white;
   border-color: var(--border);
 }
 
-.keep-reservation:hover {
+.secondary-button:hover {
   background: #f3f7f5;
 }
 

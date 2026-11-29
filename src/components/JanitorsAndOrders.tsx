@@ -4,15 +4,18 @@ import { findJanitor, formatDate, hasJanitorConflict, locations, startsAt } from
 import type { Reservation, ReservationFormProps } from '../types'
 import JanitorDropdown from './JanitorDropdown'
 import JanitorHours from './JanitorHours'
+import JanitorOrdersDialog from './JanitorOrdersDialog'
 import ReservationTime from './ReservationTime'
 
 export default function JanitorsAndOrders({ reservations, janitors, error, saveReservations, setError }: ReservationFormProps) {
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null)
   const [orderToCancel, setOrderToCancel] = useState<Reservation | null>(null)
+  const [selectedJanitorId, setSelectedJanitorId] = useState<string | null>(null)
   const editButton = useRef<HTMLButtonElement>(null)
   const cancellationDialog = useRef<HTMLDialogElement>(null)
   const ordersHeading = useRef<HTMLHeadingElement>(null)
   const orderedReservations = [...reservations].sort((a, b) => startsAt(a) - startsAt(b))
+  const selectedJanitor = janitors.find((janitor) => janitor.id === selectedJanitorId)
 
   useEffect(() => {
     if (orderToCancel) cancellationDialog.current?.showModal()
@@ -24,24 +27,25 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
     setEditingOrderId(orderId)
   }
 
+  function saveJanitorAssignment(order: Reservation, janitorId: string | null, target: string) {
+    if (janitorId !== null && !janitors.some((janitor) => janitor.id === janitorId)) {
+      setError({ target, message: 'Valitse siivooja.' })
+      return false
+    }
+
+    if (janitorId !== null && hasJanitorConflict(reservations, janitors, order, janitorId)) {
+      setError({ target, message: 'Siivoojalla on jo varaus kyseiseen aikaan.' })
+      return false
+    }
+
+    const updated = reservations.map((booking) => booking.id === order.id ? { ...booking, janitor: janitorId } : booking)
+    return saveReservations(updated, target)
+  }
+
   function updateJanitor(event: FormEvent<HTMLFormElement>, order: Reservation) {
     event.preventDefault()
-    const janitorId = new FormData(event.currentTarget).get('janitor')
-    const janitor = janitors.find((cleaner) => cleaner.id === janitorId)
-    const target = `edit-${order.id}`
-
-    if (!janitor) {
-      setError({ target, message: 'Valitse siivooja.' })
-      return
-    }
-
-    if (hasJanitorConflict(reservations, janitors, order, janitor.id)) {
-      setError({ target, message: 'Siivoojalla on jo varaus kyseiseen aikaan.' })
-      return
-    }
-
-    const updated = reservations.map((booking) => booking.id === order.id ? { ...booking, janitor: janitor.id } : booking)
-    if (saveReservations(updated, target)) changeEditor(null)
+    const janitorId = String(new FormData(event.currentTarget).get('janitor') ?? '')
+    if (saveJanitorAssignment(order, janitorId, `edit-${order.id}`)) changeEditor(null)
   }
 
   function closeCancellation() {
@@ -68,7 +72,9 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
         <ul className="roster">
           {janitors.map((janitor) => (
             <li key={janitor.id}>
-              {janitor.name}{' '}
+              <button type="button" className="janitor-name" aria-haspopup="dialog" onClick={() => setSelectedJanitorId(janitor.id)}>
+                {janitor.name}
+              </button>{' '}
               <JanitorHours janitor={janitor} showWarning />
             </li>
           ))}
@@ -139,9 +145,26 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
           </ul>
         )}
       </section>
+      {selectedJanitor && (
+        <JanitorOrdersDialog
+          janitor={selectedJanitor}
+          janitors={janitors}
+          orders={orderedReservations.filter((order) => findJanitor(janitors, order.janitor)?.id === selectedJanitor.id)}
+          error={error}
+          onChangeAssignment={(order, janitorId, target) => {
+            const saved = saveJanitorAssignment(order, janitorId, target)
+            if (saved && editingOrderId === order.id) setEditingOrderId(null)
+            return saved
+          }}
+          onClose={() => {
+            if (error?.target.startsWith('janitor-order-')) setError(null)
+            setSelectedJanitorId(null)
+          }}
+        />
+      )}
       <dialog
         ref={cancellationDialog}
-        className="cancellation-dialog"
+        className="reservation-dialog"
         aria-labelledby="cancellation-title"
         aria-describedby="cancellation-details"
         onCancel={(event) => {
@@ -160,7 +183,7 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
         </div>
         {error?.target === `cancel-${orderToCancel?.id}` && <p className="error" role="alert">{error.message}</p>}
         <div className="cancellation-actions">
-          <button className="keep-reservation" type="button" onClick={closeCancellation}>Säilytä varaus</button>
+          <button className="secondary-button" type="button" onClick={closeCancellation}>Säilytä varaus</button>
           <button className="confirm-cancellation" type="button" onClick={confirmCancellation}>Peru varaus</button>
         </div>
       </dialog>
