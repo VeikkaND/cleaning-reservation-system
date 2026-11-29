@@ -2,9 +2,9 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { findJanitor, formatDate, hasJanitorConflict, locations, startsAt } from '../reservations'
 import type { Reservation, ReservationFormProps } from '../types'
+import JanitorDropdown from './JanitorDropdown'
+import JanitorHours from './JanitorHours'
 import ReservationTime from './ReservationTime'
-
-const hoursFormat = new Intl.NumberFormat('fi-FI', { maximumFractionDigits: 2 })
 
 export default function JanitorsAndOrders({ reservations, janitors, error, saveReservations, setError }: ReservationFormProps) {
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null)
@@ -44,7 +44,8 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
         <ul className="roster">
           {janitors.map((janitor) => (
             <li key={janitor.id}>
-              {janitor.name} ({hoursFormat.format(janitor.currentHours)} / {hoursFormat.format(janitor.maxHours)} h)
+              {janitor.name}{' '}
+              <JanitorHours janitor={janitor} showWarning />
             </li>
           ))}
         </ul>
@@ -94,13 +95,7 @@ export default function JanitorsAndOrders({ reservations, janitors, error, saveR
                         if (event.key === 'Escape' && !event.defaultPrevented) changeEditor(null)
                       }}
                     >
-                      <label>
-                        Siivooja
-                        <select name="janitor" defaultValue={janitor?.id ?? ''} autoFocus required>
-                          <option value="" disabled>Valitse siivooja</option>
-                          {janitors.map((cleaner) => <option key={cleaner.id} value={cleaner.id}>{cleaner.name}</option>)}
-                        </select>
-                      </label>
+                      <JanitorDropdown janitors={janitors} defaultValue={janitor?.id} autoFocus />
                       <button type="submit">Tallenna</button>
                       {error?.target === `edit-${order.id}` && <p className="error" role="alert">{error.message}</p>}
                     </form>

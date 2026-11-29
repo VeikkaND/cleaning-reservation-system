@@ -13,9 +13,14 @@ export const locations = new Map([
 ])
 
 const dateFormat = new Intl.DateTimeFormat('fi-FI', { dateStyle: 'medium' })
+const hoursFormat = new Intl.NumberFormat('fi-FI', { maximumFractionDigits: 2 })
 
 export function formatDate(date: string) {
   return dateFormat.format(new Date(`${date}T00:00:00`))
+}
+
+export function formatHours(hours: number) {
+  return hoursFormat.format(hours)
 }
 
 export function startsAt(reservation: Reservation) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { hasJanitorConflict, locations, needsJanitor, startsAt } from '../reservations'
 import type { Reservation, ReservationFormProps } from '../types'
+import JanitorDropdown from './JanitorDropdown'
 import ReservationTime from './ReservationTime'
 
 export default function AssignmentQueue({ reservations, janitors, error, saveReservations, setError }: ReservationFormProps) {
@@ -51,13 +52,7 @@ export default function AssignmentQueue({ reservations, janitors, error, saveRes
               </h3>
               <ReservationTime reservation={order} />
               <form className="assignment" aria-labelledby={`order-${order.id}`} noValidate onSubmit={(event) => assignJanitor(event, order)}>
-                <label>
-                  Siivooja
-                  <select name="janitor" defaultValue="" required>
-                    <option value="" disabled>Valitse siivooja</option>
-                    {janitors.map((janitor) => <option key={janitor.id} value={janitor.id}>{janitor.name}</option>)}
-                  </select>
-                </label>
+                <JanitorDropdown janitors={janitors} />
                 <button type="submit">Vahvista valinta</button>
               </form>
               {error?.target === order.id && <p className="error" role="alert">{error.message}</p>}
