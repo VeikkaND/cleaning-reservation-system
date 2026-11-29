@@ -320,7 +320,7 @@ button:hover {
 
 .cancel {
   margin-top: 0.5rem;
-  color: var(accent);
+  color: var(--border);
   background: #a32d24;
   border-color: var(--border);
 }
