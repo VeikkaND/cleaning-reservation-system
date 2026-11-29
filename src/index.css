@@ -188,6 +188,46 @@ button:hover {
   font-size: 0.9375rem;
 }
 
+.ordered-janitor-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ordered-janitor-unassigned {
+  color: #a32d24;
+}
+
+.edit-janitor {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  color: var(--accent);
+  background: transparent;
+}
+
+.edit-janitor svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.edit-janitor:hover,
+.edit-janitor[aria-expanded='true'] {
+  background: #e7f0eb;
+}
+
+.edit-janitor-form {
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.edit-janitor-form button {
+  justify-self: start;
+}
+
 .cancel {
   margin-top: 0.5rem;
   color: var(--accent);

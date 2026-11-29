@@ -65,6 +65,12 @@ export function findJanitor(janitors: Janitor[], reference: Reservation['janitor
     ?? janitors.find((janitor) => janitor.name === reference)
 }
 
+export function hasJanitorConflict(reservations: Reservation[], janitors: Janitor[], order: Reservation, janitorId: string) {
+  return reservations.some((booking) =>
+    booking.id !== order.id && overlaps(booking, order) && findJanitor(janitors, booking.janitor)?.id === janitorId,
+  )
+}
+
 function timeInMinutes(time: string) {
   const [hours, minutes] = time.split(':').map(Number)
   return hours * 60 + minutes

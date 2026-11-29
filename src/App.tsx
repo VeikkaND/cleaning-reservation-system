@@ -92,7 +92,7 @@ function App() {
           <AssignmentQueue {...panelProps} setError={setError} />
           <NewReservation {...panelProps} setError={setError} />
         </div>
-        <JanitorsAndOrders {...panelProps} />
+        <JanitorsAndOrders {...panelProps} setError={setError} />
       </div>
     </main>
   )

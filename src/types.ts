@@ -21,7 +21,7 @@ export type ReservationPanelProps = {
 }
 
 export type ReservationFormProps = ReservationPanelProps & {
-  setError: (error: ReservationError) => void
+  setError: (error: ReservationError | null) => void
 }
 
 export type Janitor = {

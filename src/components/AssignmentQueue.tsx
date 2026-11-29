@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { findJanitor, locations, needsJanitor, overlaps, startsAt } from '../reservations'
+import { hasJanitorConflict, locations, needsJanitor, startsAt } from '../reservations'
 import type { Reservation, ReservationFormProps } from '../types'
 import ReservationTime from './ReservationTime'
 
@@ -26,7 +26,7 @@ export default function AssignmentQueue({ reservations, janitors, error, saveRes
       return
     }
 
-    if (reservations.some((booking) => overlaps(booking, order) && findJanitor(janitors, booking.janitor)?.id === janitor.id)) {
+    if (hasJanitorConflict(reservations, janitors, order, janitor.id)) {
       setError({ target: order.id, message: 'Siivoojalla on jo varaus kyseiseen aikaan.' })
       return
     }
