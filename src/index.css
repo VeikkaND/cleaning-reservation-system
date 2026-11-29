@@ -320,13 +320,52 @@ button:hover {
 
 .cancel {
   margin-top: 0.5rem;
+  color: var(accent);
+  background: #a32d24;
+  border-color: var(--border);
+}
+
+.cancel:hover {
+  background: #84231d;
+}
+
+.cancellation-dialog {
+  width: min(100% - 2rem, 25rem);
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: inherit;
+  background: white;
+}
+
+.cancellation-dialog::backdrop {
+  background: #182b2573;
+}
+
+.cancellation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.keep-reservation {
   color: var(--accent);
   background: white;
   border-color: var(--border);
 }
 
-.cancel:hover {
+.keep-reservation:hover {
   background: #f3f7f5;
+}
+
+.confirm-cancellation {
+  background: #a32d24;
+}
+
+.confirm-cancellation:hover {
+  background: #84231d;
 }
 
 .error {
